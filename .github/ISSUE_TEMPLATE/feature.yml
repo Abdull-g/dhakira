@@ -1,0 +1,23 @@
+name: Suggest an improvement
+description: Describe a task you want to do with Dhakira.
+title: "Suggestion: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Use made-up examples only. Leave out prompts, replies, logs, file paths, identifiers, settings and screenshots.
+        For unexpected disclosure or a security problem, [report privately](https://github.com/Abdull-g/dhakira/security/policy).
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Explain where you get stuck today and what you do instead.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good result look like?
+      description: Include what should stay private or unchanged.
+    validations:
+      required: true

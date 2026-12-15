@@ -1,0 +1,53 @@
+name: Report a bug
+description: Tell us what happened and where you got stuck.
+title: "Bug: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Use invented examples. Never paste real prompts, replies, logs, paths, IDs, settings or screenshots.
+        If a tool saw another project’s content or capture continued while paused, stop here and [report privately](https://github.com/Abdull-g/dhakira/security/policy).
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Dhakira, Node.js, OS family and affected client versions. No account or machine names.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it go wrong?
+      options:
+        - Installation or startup
+        - Connecting or disconnecting a tool
+        - Capture or indexing
+        - Recall in Claude Code
+        - Recall in Codex CLI
+        - Correcting or retiring a source
+        - Dashboard or CLI
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Use a fictional project and short steps. If relevant, say which tool you started in and whether you opened a new chat.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you expect and what happened instead?
+      description: Describe the result without copying your conversations or diagnostic output.
+    validations:
+      required: true
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed private information and used only invented examples.
+          required: true
