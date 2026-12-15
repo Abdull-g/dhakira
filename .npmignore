@@ -1,0 +1,18 @@
+# The package.json files list is authoritative. Keep development material out.
+/.github/
+/src/
+/test/
+/benchmark/
+/docs/
+/landing/
+/research/
+/scripts/
+/biome.json
+/tsconfig.json
+/.gitignore
+.env*
+*.jsonl
+*.sqlite*
+*.log
+*.test.ts
+*.test.js

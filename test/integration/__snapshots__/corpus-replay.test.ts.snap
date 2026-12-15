@@ -1,0 +1,68 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`v2 corpus replay > emits one clean pair per terminal user intent 1`] = `
+{
+  "counts": {
+    "pre_flight": 14,
+    "real_conversation": 7,
+    "title_generation": 7,
+    "tool_intermediate": 4,
+  },
+  "pairs": [
+    {
+      "assistantContent": "Keep the river route because the bridge closes at dusk.",
+      "id": "dialogue-0",
+      "toolsUsed": [],
+      "userContent": "Which route should we keep?",
+    },
+    {
+      "assistantContent": "Only after we have checked the previous receipt.",
+      "id": "dialogue-1",
+      "toolsUsed": [],
+      "userContent": "Can we retry the export?",
+    },
+    {
+      "assistantContent": "لأن القطار يصل قبل موعد الاجتماع.",
+      "id": "dialogue-2",
+      "toolsUsed": [],
+      "userContent": "لماذا اخترنا القطار؟",
+    },
+    {
+      "assistantContent": "Stops in order:
+[code block: text, 12 lines]",
+      "id": "dialogue-3",
+      "toolsUsed": [],
+      "userContent": "Show the schedule as one line per stop.",
+    },
+    {
+      "assistantContent": "Reading \`sample.js\` now.
+The example prints hello world.",
+      "id": "read-final",
+      "toolsUsed": [
+        "Read",
+      ],
+      "userContent": "What does the example print?",
+    },
+    {
+      "assistantContent": "Writing the fixture.
+Checking the first stop.
+The first stop is Bridge.",
+      "id": "write-final",
+      "toolsUsed": [
+        "Write",
+        "Bash",
+      ],
+      "userContent": "Create and verify a timetable.",
+    },
+    {
+      "assistantContent": "Counting the stops.
+The route has twelve stops.",
+      "id": "count-final",
+      "toolsUsed": [
+        "Bash",
+      ],
+      "userContent": "How many stops are listed?",
+    },
+  ],
+}
+`;

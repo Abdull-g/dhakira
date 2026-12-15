@@ -1,0 +1,62 @@
+# Builds and dependencies
+node_modules/
+/node_modules
+dist/
+coverage/
+*.tgz
+*.tsbuildinfo
+*.log
+
+# Local configuration, credentials and assistant state
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.dhakira-backup-*
+.dhakira-settings-*
+.claude/
+.codex/
+.openclaw/
+.cursor/
+/CLAUDE.md
+/ENGINEERING-CONTRACT.md
+
+# Wallets, indexes, recordings and exports. Tests construct data in memory.
+.dhakira/
+*.sqlite*
+*.db
+*.db-*
+*.jsonl
+*.ndjson
+*.har
+*.gguf
+*.safetensors
+*.zip
+*.tar
+*.tar.gz
+/test/corpus/
+/conversations/
+/memories/
+/turns/
+/profile.md
+/config.yaml
+
+# Local work, not the public guides
+/benchmark/
+/docs/
+/landing/
+/scripts/
+/research/
+/notes/
+/tmp/
+
+# Editors and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

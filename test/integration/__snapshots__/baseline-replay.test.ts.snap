@@ -1,0 +1,403 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`baseline corpus replay (current v1 pipeline) > snapshots the current pipeline output for every corpus record 1`] = `
+[
+  {
+    "id": "probe-0",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-1",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-2",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-3",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-4",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-5",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-6",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-7",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-8",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-9",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-10",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-11",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-12",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-13",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-14",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-15",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-16",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-17",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "probe-18",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 404,
+    "url": "/v1/models",
+  },
+  {
+    "id": "probe-19",
+    "pairCount": 0,
+    "pairs": [],
+    "status": 200,
+    "url": "/health",
+  },
+  {
+    "id": "title-0",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 0"}",
+        "userContent": "Which route should we keep?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-1",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 1"}",
+        "userContent": "Can we retry the export?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-2",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 2"}",
+        "userContent": "لماذا اخترنا القطار؟",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-3",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 3"}",
+        "userContent": "Show the schedule as one line per stop.",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-4",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 4"}",
+        "userContent": "Which test checks the menu title?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-5",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 5"}",
+        "userContent": "Should we keep the empty state?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-6",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 6"}",
+        "userContent": "Where does the list come from?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "title-7",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "{"title":"Route 7"}",
+        "userContent": "Can a route have two names?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-0",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Keep the river route because the bridge closes at dusk.",
+        "userContent": "<system-reminder>Fixture context only.</system-reminder>
+Which route should we keep?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-1",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Only after we have checked the previous receipt.",
+        "userContent": "<system-reminder>Fixture context only.</system-reminder>
+Can we retry the export?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-2",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "لأن القطار يصل قبل موعد الاجتماع.",
+        "userContent": "<system-reminder>Fixture context only.</system-reminder>
+لماذا اخترنا القطار؟",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-3",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Stops in order:
+\`\`\`text
+Stop 1
+Stop 2
+Stop 3
+Stop 4
+Stop 5
+Stop 6
+Stop 7
+Stop 8
+Stop 9
+Stop 10
+Stop 11
+Stop 12
+\`\`\`",
+        "userContent": "Show the schedule as one line per stop.",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-4",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "The navigation test checks the page title.",
+        "userContent": "Which test checks the menu title?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-5",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Keep it so that a new user can see where to start.",
+        "userContent": "Should we keep the empty state?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-6",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "The list is rebuilt from the local timetable.",
+        "userContent": "Where does the list come from?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-7",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Yes. One is the local name and the other is a translation.",
+        "userContent": "Can a route have two names?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-8",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "That places the next service at the top.",
+        "userContent": "Why sort by departure time?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-9",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Show the local day beside each departure.",
+        "userContent": "How do we handle midnight?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-10",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Show it beside the route, before checkout.",
+        "userContent": "Where should we show the fare?",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+  {
+    "id": "dialogue-11",
+    "pairCount": 1,
+    "pairs": [
+      {
+        "assistantContent": "Welcome to the timetable project.",
+        "userContent": "hi",
+      },
+    ],
+    "status": 200,
+    "url": "/v1/messages",
+  },
+]
+`;

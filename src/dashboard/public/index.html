@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhakira</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <div id="app">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M17 5.5 C21 7 22 11 22 14 C22 18.4 18.4 22 14 22 C9.6 22 6 18.4 6 14 C6 11 7.5 9 10 8"
+                stroke="var(--text)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18.5" cy="4" r="2.5" fill="var(--accent)"/>
+        </svg>
+        <span>Dhakira</span>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Wallet navigation">
+        <a href="#" class="nav-item active" data-page="conversations" aria-label="Source memory" aria-current="page">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Source memory</span>
+          <span class="nav-badge" id="conversations-count"></span>
+        </a>
+        <a href="#" class="nav-item" data-page="profile" aria-label="Generated context">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span>Generated context</span>
+        </a>
+        <a href="#" class="nav-item" data-page="settings" aria-label="Connections and privacy">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.07 4.93a10 10 0 0 1 1.41 14.14M4.93 19.07a10 10 0 0 1-1.41-14.14"/>
+            <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <span>Connections &amp; privacy</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="incognito-indicator" class="incognito-chip hidden">
+          <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          Paused
+        </div>
+        <div class="status-dot-row" id="status-dot-row">
+          <span class="status-dot" id="status-dot"></span>
+          <span class="status-dot-label" id="status-dot-label" role="status">Checking daemon…</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="content" id="main-content" tabindex="-1">
+      <!-- Conversations Page -->
+      <section id="page-conversations" class="page active">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1 tabindex="-1">Source memory</h1>
+            <p class="page-subtitle">Open a conversation to check a decision, correct it or retire it from automatic recall.</p>
+          </div>
+        </div>
+
+        <section class="record-panel" aria-labelledby="recall-readiness-title">
+          <h2 class="card-title" id="recall-readiness-title">Before automatic recall</h2>
+          <p id="recall-readiness-status" class="source-notice" role="status" aria-live="polite">Sharing policy has not been checked. Automatic recall is unconfirmed. Local inspection remains available.</p>
+          <p id="recall-readiness-privacy" class="source-notice" role="status" aria-live="polite">Owner/privacy availability has not been checked; sharing consent is separate from pause.</p>
+          <button type="button" id="recall-readiness-review" class="btn btn-ghost" aria-controls="page-settings">Review sharing controls</button>
+        </section>
+
+        <details id="handoff-guide" class="record-panel handoff-guide" hidden>
+          <summary>Carry a decision from Claude Code to Codex</summary>
+          <p>For a first example, use a disposable project with a unique folder name outside other repositories. Back up your account-wide client settings before connecting. Hooks can save exchanges locally before sharing is enabled.</p>
+          <ol>
+            <li><strong>Connect both tools.</strong> Close both clients. In another terminal, run:
+              <code dir="ltr">dhakira connect claude-code</code>
+              <code dir="ltr">dhakira connect codex</code>
+              Reopen both tools in the same folder. In Codex, run <bdi dir="ltr">/hooks</bdi>. Review and trust only the two expected Dhakira entries.
+            </li>
+            <li><strong>Review sharing controls.</strong> Recalled context may reach your tool’s provider. Acknowledge and enable same-project sharing only if you agree. Stop if memory is paused, unavailable or this project is excluded.</li>
+            <li><strong>In Claude Code, try:</strong> <q dir="auto">For Juniper-47, we chose SQLite because the app needs to work offline. Just acknowledge. Don’t write files.</q> Wait for the reply.</li>
+            <li><strong>Refresh sources.</strong> Open the turn. Continue only if the tool, source project and text match and it says <strong>Capture verified</strong>. Missing or pending? Check hooks and privacy, then retry.</li>
+            <li><strong>New Codex chat, same folder:</strong> <q dir="auto">Which database did we choose for Juniper-47, why, and what’s the source?</q> Compare the reason and reference with the saved exchange.</li>
+            <li><strong>Changed your mind?</strong> Open the original turn, choose <strong>Correct this source</strong> and enter the new decision and reason. Choose <strong>Review impact</strong> before confirming. Ask again in a fresh chat.</li>
+          </ol>
+          <button type="button" id="handoff-check" class="btn btn-primary" aria-controls="conversations-list">Refresh sources</button>
+        </details>
+
+        <section class="record-panel">
+          <div class="record-panel-header">
+            <label for="record-input" class="field-label">Record something deliberately</label>
+            <span class="record-panel-hint">Saved locally as source evidence. Recall depends on indexing and your sharing policy.</span>
+          </div>
+          <div class="record-panel-row">
+            <textarea id="record-input" class="record-input" rows="2" maxlength="10000" aria-describedby="record-status" placeholder="e.g. I prefer TypeScript over Python."></textarea>
+            <button type="button" id="record-submit" class="btn btn-primary" disabled>Review local record</button>
+          </div>
+          <pre id="record-review" class="record-review" dir="auto"></pre>
+          <label for="record-ack" class="field-label"><input type="checkbox" id="record-ack" disabled /> I explicitly acknowledge saving this one local source while automatic memory stays paused.</label>
+          <p class="record-panel-hint">Lexical registration only; no extraction, embeddings or new sharing consent. Known secrets are redacted before storage; indexing may remain pending.</p>
+          <div class="record-controls">
+            <button type="button" id="record-confirm" class="btn btn-primary" disabled>Save this one local source</button>
+            <button type="button" id="record-cancel" class="btn btn-ghost" disabled>Cancel unsubmitted review</button>
+            <button type="button" id="record-inspect" class="btn btn-ghost" disabled>Inspect this record event</button>
+            <button type="button" id="record-new" class="btn btn-ghost" disabled>Start a different record</button>
+          </div>
+          <p>Full record event ID: <span id="record-event-id" class="full-identity"></span></p>
+          <span id="record-status" class="record-status" role="status" aria-live="polite"></span>
+        </section>
+
+        <div class="filter-bar">
+          <div class="search-wrap">
+            <svg aria-hidden="true" class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.35-4.35"/>
+            </svg>
+            <input type="text" id="search-input" class="search-input" dir="auto" aria-label="Search source memory" placeholder="Search turns…" autocomplete="off" />
+            <kbd class="search-kbd">/</kbd>
+          </div>
+          <span class="search-count hidden" id="search-count" role="status" aria-live="polite"></span>
+          <button type="button" id="source-refresh" class="btn btn-ghost" aria-controls="conversations-list" aria-describedby="capture-inspection-notice">Refresh sources</button>
+        </div>
+
+        <p id="capture-inspection-notice" class="source-notice" role="status">Source inspection not checked. Retained files are not proof of completed capture.</p>
+        <div id="conversations-list" class="turns-list"></div>
+      </section>
+
+      <!-- Profile Page -->
+      <section id="page-profile" class="page">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1 tabindex="-1">Generated context</h1>
+            <p class="page-subtitle">A local preview, not proof of delivery. Only current, permitted, source-backed context is eligible for recall.</p>
+          </div>
+        </div>
+        <section class="profile-readonly">
+          <div class="profile-meta" id="profile-meta">
+            <!-- Actual processing status; source counts require a validated manifest. -->
+          </div>
+          <div class="profile-content">
+            <div id="profile-empty-state" class="empty-state hidden">
+              <div class="empty-state-title">No generated context yet</div>
+              <div class="empty-state-body">
+                Connect your tools and capture a decision first. Processing uses your configured local or external extractor; a generated summary is not a verified handoff.
+              </div>
+            </div>
+            <pre id="profile-content-text" class="profile-content-text"></pre>
+          </div>
+          <div class="profile-actions">
+            <button type="button" id="regenerate-profile" class="btn btn-primary">Process pending captures</button>
+            <span id="regenerate-status" class="profile-regen-status" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+      </section>
+
+      <!-- Settings Page -->
+      <section id="page-settings" class="page">
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1 tabindex="-1">Connections &amp; privacy</h1>
+            <p class="page-subtitle">See what the daemon has observed and control new capture and recall.</p>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="card">
+            <h2 class="card-title">Memory</h2>
+            <div id="status-content" class="status-list"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Pause automatic memory</h2>
+            <p class="card-desc">Stops new captures and memory injection. Existing files remain local. This does not retract information already sent to an assistant or promise to cancel processing already in flight.</p>
+            <div class="toggle-row">
+              <span id="incognito-label" role="status" aria-live="polite">Privacy has not been checked</span>
+              <label class="toggle">
+                <input type="checkbox" id="incognito-toggle" aria-label="Preview pausing automatic memory" disabled />
+                <span class="toggle-track"></span>
+              </label>
+            </div>
+            <fieldset class="capture-exclusions">
+              <legend>Capture exclusions — future captures only</legend>
+              <p>Blocks future automatic captures for this exact scope. It does not erase saved sources or stop otherwise-permitted recall of older memories. Every effective privacy change holds old pending work; removal allows fresh work, not backlog replay.</p>
+              <p>Unknown or fingerprint-only scopes cannot be selected. With exclusions configured, unknown scope is held conservatively. This bounded source list is not a complete inventory; absent sources do not make existing rules irrelevant. Already-delivered context is not retractable.</p>
+              <label for="exclusion-target" class="field-label">Inspected exact project or native session</label>
+              <select id="exclusion-target" disabled><option value="">Choose an inspected target</option></select>
+              <label for="exclusion-input" class="field-label">New human project tag or canonical ID (explicit resolution only)</label>
+              <input id="exclusion-input" class="record-input" maxlength="512" autocomplete="off" spellcheck="false" disabled />
+              <button type="button" id="exclusion-resolve" class="btn btn-ghost" disabled>Resolve and show exact project ID</button>
+              <p id="exclusion-resolved" class="full-identity" role="status" aria-live="polite"></p>
+              <label for="exclusion-scope" class="field-label">Exact scope to exclude</label>
+              <select id="exclusion-scope" aria-describedby="exclusion-native-note" disabled>
+                <option value="project">Whole inspected/resolved project</option>
+                <option value="session">Only this provenance-native tool/session tuple</option>
+              </select>
+              <p id="exclusion-native-note" class="source-notice">Native session identity has not been established.</p>
+              <button type="button" id="exclusion-preview" class="btn btn-primary" disabled>Preview exclusion for this exact target</button>
+              <h3>Current exact exclusion rules</h3>
+              <ul id="exclusion-rules" class="exclusion-rules" aria-label="Current capture exclusion rules"></ul>
+            </fieldset>
+            <p id="privacy-result" class="source-notice" role="status" aria-live="polite">Preview and confirm an exact change. Local inspection remains available.</p>
+            <button type="button" id="privacy-confirm" class="btn btn-primary" disabled>Confirm this privacy change</button>
+            <button type="button" id="privacy-cancel" class="btn btn-ghost" disabled>Cancel preview</button>
+            <label for="privacy-operation-id" class="field-label">Privacy operation ID</label>
+            <input id="privacy-operation-id" class="record-input" maxlength="36" autocomplete="off" spellcheck="false" placeholder="pop_…" />
+            <button type="button" id="privacy-inspect" class="btn btn-ghost">Inspect this privacy operation</button>
+            <p class="card-desc">A receipt is an operation outcome, not current permission or model readiness. Resume allows fresh work only; held backlog is not replayed.</p>
+          </div>
+          <div class="card policy-card">
+            <h2 class="card-title" id="policy-title" tabindex="-1">Review memory sharing</h2>
+            <p class="card-desc">This setting applies across the wallet. Each request can use verified sources from the same project. Two checkouts of the same Git remote can share a project. Recalled text may reach your tool’s provider. Unscoped history and unverified summaries stay available for local inspection only.</p>
+            <p id="policy-status" class="source-notice" role="status">Policy has not been checked.</p>
+            <label class="policy-ack"><input type="checkbox" id="policy-ack" disabled /> I understand that unscoped legacy context will be omitted from automatic recall.</label>
+            <button type="button" id="policy-enable" class="btn btn-primary" disabled>Enable same-project sharing</button>
+            <button type="button" id="policy-refresh" class="btn btn-ghost">Recheck sharing status</button>
+            <button type="button" id="policy-return" class="btn btn-ghost" aria-controls="page-conversations">Back to Source memory</button>
+          </div>
+          <section class="card context-preview-card" aria-labelledby="context-preview-title">
+            <h2 class="card-title" id="context-preview-title">Preview memory for a prompt</h2>
+            <p class="card-desc">Prepare the context locally without sending it to an assistant. This uses the normal retrieval path. Keyword recall can miss differently worded questions. A preview does not prove delivery or usefulness.</p>
+            <label for="context-project" class="field-label">Project ID (shown in source details)</label>
+            <input id="context-project" class="record-input" maxlength="512" autocomplete="off" spellcheck="false" placeholder="Exact project ID" />
+            <label for="context-query" class="field-label">Prompt to retrieve context for</label>
+            <textarea id="context-query" class="record-input" rows="3" maxlength="16384" dir="auto"></textarea>
+            <button type="button" id="context-preview-run" class="btn btn-primary">Prepare preview</button>
+            <p id="context-preview-status" class="source-notice" role="status" aria-live="polite">No context has been prepared.</p>
+            <pre id="context-preview-text" class="context-preview-output" dir="auto"></pre>
+            <pre id="context-preview-receipt" class="source-notice context-preview-output"></pre>
+          </section>
+          <section class="card recovery-card" aria-labelledby="recovery-title">
+            <h2 class="card-title" id="recovery-title">Recover an interrupted change</h2>
+            <p class="card-desc">Inspect a saved operation before retrying. Resuming uses the same reviewed change; it never creates a new correction automatically. This is not a wallet-lock repair or physical erasure tool.</p>
+            <button type="button" id="recovery-refresh" class="btn btn-ghost">Check pending operations</button>
+            <div id="recovery-pending" class="source-notice" role="status" aria-live="polite">Pending operations have not been checked.</div>
+            <label for="recovery-id" class="field-label">Operation ID from a previous preview or receipt</label>
+            <input id="recovery-id" class="record-input" autocomplete="off" spellcheck="false" maxlength="35" placeholder="op_…" />
+            <button type="button" id="recovery-inspect" class="btn btn-ghost">Inspect operation</button>
+            <div id="recovery-preview" class="source-notice" role="status" aria-live="polite"></div>
+            <button type="button" id="recovery-confirm" class="btn btn-primary hidden">Confirm resume of this operation</button>
+            <p id="recovery-result" class="source-notice" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Turn Detail Modal -->
+  <dialog id="turn-modal" class="modal-overlay hidden" aria-labelledby="modal-title" aria-describedby="modal-subtitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h3 id="modal-title">Turn Detail</h3>
+          <span id="modal-subtitle" class="modal-subtitle"></span>
+        </div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="Close">
+          <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <section id="owner-controls" class="owner-controls hidden" aria-label="Owner controls">
+        <p id="owner-action-note" class="source-notice" role="status"></p>
+        <div class="owner-actions">
+          <button type="button" class="btn btn-ghost" id="owner-context">Preview this project’s context</button>
+          <button type="button" class="btn btn-ghost" id="owner-correct">Correct this source</button>
+          <button type="button" class="btn btn-ghost" id="owner-retire">Retire from automatic recall</button>
+        </div>
+        <div id="owner-form" class="hidden">
+          <label for="owner-replacement" class="field-label">Your authoritative replacement</label>
+          <textarea id="owner-replacement" class="record-input" rows="3" maxlength="4000" dir="auto"></textarea>
+          <p id="owner-effect" class="source-notice"></p>
+          <button type="button" class="btn btn-primary" id="owner-preview">Review impact</button>
+          <div id="owner-preview-summary" class="source-notice" role="status"></div>
+        </div>
+        <button type="button" class="btn btn-primary hidden" id="owner-commit">Confirm this operation</button>
+        <button type="button" id="owner-check" class="btn btn-ghost hidden">Inspect the same operation</button>
+        <p id="owner-result" class="source-notice" role="status" aria-live="polite"></p>
+      </section>
+      <div class="modal-footer">
+        <button type="button" id="modal-cancel" class="btn btn-ghost">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

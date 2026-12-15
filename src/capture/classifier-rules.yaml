@@ -1,0 +1,28 @@
+title_generation:
+  - id: claude-code-haiku-title
+    require_all:
+      system_prompt_contains_all:
+        - "Generate a concise"
+        - "title"
+      model_includes: "haiku"
+  - id: single-title-field-prompt
+    require_all:
+      system_prompt_contains_all:
+        - "Return JSON with a single \"title\" field"
+
+summarization:
+  - id: summarize-following
+    require_all:
+      system_prompt_contains_any:
+        - "summarize the following"
+        - "compress the following conversation"
+
+tool_intermediate:
+  - id: assistant-response-has-tool-use
+    require_all:
+      assistant_response_has_tool_use: true
+
+tool_internal_autocomplete:
+  - id: claude-code-suggestion-mode
+    require_all:
+      user_first_message_starts_with: "[SUGGESTION MODE:"
