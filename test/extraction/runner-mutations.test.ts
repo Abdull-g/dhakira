@@ -51,7 +51,7 @@ import { syntheticProjectDocumentBatch } from '../helpers/project-document-recei
 const actualIO = await vi.importActual<typeof import('../../src/utils/atomic-file.js')>(
   '../../src/utils/atomic-file.js',
 )
-const CONFIG = { model: 'synthetic', apiKey: '', baseUrl: 'https://invalid.example' }
+const CONFIG = { model: 'synthetic', local: true, apiKey: '', baseUrl: 'https://invalid.example' }
 const FACT: ExtractedFact = { text: 'Lives in Jeddah', category: 'IDENTITY', confidence: 'HIGH' }
 const old: MemoryRecord = {
   id: 'mem_old',

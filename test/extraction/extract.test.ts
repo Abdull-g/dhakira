@@ -95,6 +95,29 @@ describe('resolveApiKey', () => {
 describe('callLLM', () => {
   afterEach(() => vi.clearAllMocks())
 
+  it('sends an opted-in Anthropic extraction to the versioned Messages endpoint', async () => {
+    mockHttpsRequest({ body: JSON.stringify({ content: [{ type: 'text', text: 'OK' }] }) })
+    await callLLM('https://api.anthropic.com/v1', 'synthetic', 'claude-haiku-4-5-20251001', [
+      { role: 'user', content: 'Synthetic example.' },
+    ])
+    expect(String(vi.mocked(httpsMock.request).mock.calls[0]?.[0])).toBe(
+      'https://api.anthropic.com/v1/messages',
+    )
+  })
+
+  it('does not send the request when the configured key disappears', async () => {
+    vi.stubEnv('DHAKIRA_ABSENT_KEY', undefined)
+    try {
+      const result = await callLLM(BASE_CONFIG.baseUrl, 'env:DHAKIRA_ABSENT_KEY', 'synthetic', [
+        { role: 'user', content: 'Do not send this.' },
+      ])
+      expect(result.ok).toBe(false)
+      expect(httpsMock.request).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('returns ok: true with parsed JSON on success', async () => {
     const payload = { choices: [{ message: { content: '{"facts":[]}' } }] }
     mockHttpsRequest({ body: JSON.stringify(payload) })

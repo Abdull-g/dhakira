@@ -84,6 +84,19 @@ describe('runtime composition ordering', () => {
     expect(discovery.jobCompleted).toHaveBeenCalledOnce()
     unsubscribe()
   })
+  it('does not request an idle rescan for dashboard observations or hook lookups', async () => {
+    const discovery = controller()
+    const unsubscribe = await startCaptureDiscoveryAfter(runtime, discovery, async () => {})
+    try {
+      await runtime.run('http:observe', async () => {})
+      expect(discovery.jobCompleted).toHaveBeenCalledExactlyOnceWith('observation')
+      await runtime.run('http:api', async () => {})
+      expect(discovery.jobCompleted).toHaveBeenLastCalledWith()
+    } finally {
+      unsubscribe()
+    }
+  })
+
   it('does not activate discovery when required initialization throws', async () => {
     const discovery = controller()
     await expect(

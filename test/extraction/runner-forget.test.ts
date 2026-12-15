@@ -26,7 +26,7 @@ import { runExtraction, writeMemoryFile } from '../../src/extraction/runner.ts'
 import type { MemoryRecord } from '../../src/extraction/types.ts'
 
 const DAY = 24 * 60 * 60 * 1000
-const CONFIG = { model: 'm', apiKey: '', baseUrl: 'https://api.openai.com/v1' }
+const CONFIG = { model: 'm', local: true, apiKey: '', baseUrl: 'https://api.openai.com/v1' }
 
 function record(overrides: Partial<MemoryRecord>): MemoryRecord {
   return {

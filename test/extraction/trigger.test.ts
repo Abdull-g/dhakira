@@ -15,7 +15,7 @@ function config(walletDir = wallet): WalletConfig {
   return {
     walletDir,
     incognito: false,
-    extraction: { apiKey: '', model: 'synthetic', baseUrl: 'https://invalid.example' },
+    extraction: { local: true, apiKey: '', model: 'synthetic', baseUrl: 'https://invalid.example' },
   } as WalletConfig
 }
 function success() {

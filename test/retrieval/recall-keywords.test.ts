@@ -100,3 +100,43 @@ describe('natural-language lexical recall only', () => {
     expect(ownerTopic(query)(source)).toBe(true)
   })
 })
+
+describe('named database decisions in natural-language questions', () => {
+  const question = 'Which database did we choose for Juniper-47, why, and what’s the source?'
+  const exchange = 'For Juniper-47, we chose SQLite because the app needs to work offline.'
+  const rows = [
+    result('right', exchange),
+    result('near', 'For Juniper-470, we chose SQLite.'),
+    result('unrelated', 'For Juniper-47, we chose the early ferry.'),
+    result('prefix', 'For Juniper-47, we chose SQLiteBackup.'),
+    result('metadata', 'We chose SQLite without any project number.'),
+  ]
+  it('matches a corrected engine by category without loosening project or migration constraints', () => {
+    const corrected = 'For Juniper-47, we chose PostgreSQL for shared writes.'
+    expect(
+      ownerTopic(question)(corrected, { userContent: exchange, assistantContent: 'OK.' }),
+    ).toBe(true)
+    expect(ownerTopic(question.replace('47', '48'))(corrected)).toBe(false)
+    expect(ownerTopic(question.replace('database', 'database migration'))(corrected)).toBe(false)
+    expect(ownerTopic(question)('For Juniper-47 we chose the early ferry.')).toBe(false)
+  })
+  it('retrieves an engine name without requiring the word database, but keeps the exact identifier and category', async () => {
+    const searchLex = vi.fn(async (q: string) => (q === 'juniper 47' ? rows : []))
+    const store = { search: async () => [], searchLex } as unknown as QMDStore
+    const hits = await searchTurns(store, { query: question, projectId, forRecall: true })
+    expect(hits.ok && hits.value.map((hit) => hit.turnPair.id)).toEqual(['turn_right'])
+    expect(searchLex).toHaveBeenCalledTimes(1)
+  })
+  it.each([
+    'Which ferry for Juniper-47?',
+    'Which database migration for Juniper-47?',
+    'Which database for Juniper-48?',
+  ])('does not discard other constraints: %s', async (query) => {
+    const store = {
+      search: async () => [],
+      searchLex: async () => [rows[0]],
+    } as unknown as QMDStore
+    const hits = await searchTurns(store, { query, projectId, forRecall: true })
+    expect(hits.ok && hits.value).toEqual([])
+  })
+})

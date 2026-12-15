@@ -28,7 +28,7 @@ Your memory lives in a folder you own. No Dhakira account required.
 
 ## Install
 
-You’ll need Git, Node.js with npm, and a terminal on macOS or Linux. Use Node.js 22.22.3 for these steps. Some dependencies may need native build tools.
+You’ll need Git, Node.js with npm, and a terminal on macOS or Linux. Use Node.js 22.22.3 for these steps. Some dependencies may need native build tools. npm handles QMD, SQLite and the llama.cpp bindings. You don’t need to install them separately.
 
 Use a clean account. Run `command -v dhakira` and `npm list -g dhakira --depth=0`. No command and an empty list are what you want. If either finds Dhakira or `~/.dhakira/` exists, stop here. [Check your setup](guides/handoff.md#upgrading) before linking a new command.
 
@@ -51,7 +51,9 @@ dhakira --version
 dhakira init
 ```
 
-For local memory, say **no** to external extraction if offered and **no** to proxy setup. You don’t need to give Dhakira an API key. Claude Code and Codex use their own sign-ins.
+For capture and keyword recall, press **Enter** at each optional prompt. You don’t need an API key or a separate model. Claude Code and Codex use their own sign-ins.
+
+**Fact extraction is optional.** Choose on-device extraction only if you want Dhakira to process eligible conversations in the background. It can download [LiquidAI LFM2.5-1.2B Instruct](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct) (about 731 MB) from Hugging Face when first needed. Its [model license](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/main/LICENSE) has commercial-use limits. [See your options](guides/handoff.md#fact-extraction).
 
 `init` creates your memory folder, `~/.dhakira/`, and starts Dhakira in the foreground. Leave this terminal open. When the [dashboard](http://127.0.0.1:4101) is ready, open a second terminal.
 

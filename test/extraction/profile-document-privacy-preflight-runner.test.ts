@@ -41,6 +41,7 @@ it('real failed profile leaves canonical/source/project receipts durable and ret
     member = 'profile_conv_member'
   const config = {
     model: 'forbidden',
+    local: true,
     apiKey: '',
     baseUrl: 'https://invalid.example',
     consolidate: false,

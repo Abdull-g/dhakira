@@ -24,7 +24,12 @@ import { runExtraction } from '../../src/extraction/runner.js'
 import { reconstructSessions } from '../../src/extraction/session-reconstructor.js'
 import { ModelHarness } from '../../src/harness/harness.js'
 
-const config = { model: 'synthetic-local', apiKey: '', baseUrl: 'https://invalid.example' }
+const config = {
+  model: 'synthetic-local',
+  apiKey: '',
+  local: true,
+  baseUrl: 'https://invalid.example',
+}
 let wallet: string
 beforeEach(async () => {
   vi.clearAllMocks()

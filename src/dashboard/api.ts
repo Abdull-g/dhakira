@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import type { QMDStore } from '@tobilu/qmd'
 
 import { recordTurn } from '../capture/record.js'
+import { extractionMode } from '../config/extraction.js'
 import type { WalletConfig } from '../config/schema.js'
 import { runExtraction } from '../extraction/runner.js'
 import { type CaptureIntegration, ingestTrace } from '../ingest.js'
@@ -310,6 +311,14 @@ async function handleSearch(
 }
 
 async function handlePostExtract(res: ServerResponse, deps: ApiDeps): Promise<void> {
+  if (extractionMode(deps.config.extraction) === 'off') {
+    sendJson(res, 409, {
+      ok: false,
+      code: 'extraction_disabled',
+      error: 'Fact extraction is off. Check your extraction settings and restart Dhakira.',
+    })
+    return
+  }
   const result = await runExtraction(deps.config.walletDir, deps.store, deps.config.extraction)
   if (!result.ok) {
     sendJson(res, 500, {

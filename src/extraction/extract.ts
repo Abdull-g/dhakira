@@ -4,6 +4,7 @@ import { assertProcessingPrivacy } from '../store/automatic-privacy.js'
 import { request as httpRequest } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 
+import { extractionMode, resolveApiKey } from '../config/extraction.js'
 import type { WalletConfig } from '../config/schema.js'
 import { ModelHarness } from '../harness/harness.js'
 import { LlamaHandle } from '../harness/llama-handle.js'
@@ -68,14 +69,7 @@ interface ExtractLLMPayload {
   summary_update: string
 }
 
-/** Resolve "env:VAR_NAME" API key syntax to the actual value */
-export function resolveApiKey(apiKey: string): string {
-  if (apiKey.startsWith('env:')) {
-    const varName = apiKey.slice(4)
-    return process.env[varName] ?? ''
-  }
-  return apiKey
-}
+export { resolveApiKey } from '../config/extraction.js'
 
 /**
  * Hard ceiling on one external LLM request (v0.3.1, audit D4). Without it a
@@ -130,6 +124,7 @@ async function requestLLM(
   timeoutMs: number,
 ): Promise<Result<OpenAIResponse>> {
   const resolvedKey = resolveApiKey(apiKey)
+  if (!resolvedKey) return { ok: false, error: extractionFailure('LLM_REQUEST_FAILED') }
   const anthropic = isAnthropicUrl(baseUrl)
 
   // Build endpoint URL and request body based on provider
@@ -252,8 +247,9 @@ let localExtractor: LocalLLMExtractor | null = null
 
 export function resolveExtractor(config: WalletConfig['extraction']): Extractor {
   assertProcessingPrivacy(true)
-  const resolved = resolveApiKey(config.apiKey)
-  if (resolved.trim().length > 0) {
+  const mode = extractionMode(config)
+  if (mode === 'off') throw new Error('Fact extraction is not configured')
+  if (mode === 'external') {
     return new ExternalLLMExtractor({
       baseUrl: config.baseUrl,
       apiKey: config.apiKey,

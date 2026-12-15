@@ -11,6 +11,19 @@ const extractor = {
 }
 
 describe('init configuration generation', () => {
+  it('uses the versioned Anthropic messages path for extraction only', () => {
+    const tool = {
+      envVar: 'ANTHROPIC_API_KEY',
+      name: 'Claude Code',
+      provider: 'anthropic' as const,
+      baseUrl: 'https://api.anthropic.com',
+      displayUrl: 'api.anthropic.com',
+    }
+    const config = parse(generateConfigYaml([tool], [], false, false, tool))
+    expect(config.tools[0].baseUrl).toBe(tool.baseUrl)
+    expect(config.extraction.baseUrl).toBe('https://api.anthropic.com/v1')
+    expect(config.extraction.model).toBe('claude-haiku-4-5-20251001')
+  })
   it('preserves explicit external extractor consent in hooks-only onboarding', () => {
     const config = parse(generateConfigYaml([], [], false, false, extractor))
     expect(config.tools).toEqual([])

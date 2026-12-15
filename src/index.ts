@@ -535,7 +535,8 @@ export async function startCaptureDiscoveryAfter(
   // discovery or intake after that cutoff.
   if (runtime.status().phase !== 'open') return () => {}
   const unsubscribe = runtime.onRootSettled((kind) => {
-    if (kind !== 'capture:discovery') discovery.jobCompleted()
+    if (kind === 'http:observe') discovery.jobCompleted('observation')
+    else if (kind !== 'capture:discovery') discovery.jobCompleted()
   })
   discovery.resume()
   return unsubscribe

@@ -37,6 +37,7 @@ import { projectDocPath } from '../../src/synthesis/project-doc.js'
 
 const CONFIG = {
   model: 'forbidden',
+  local: true,
   apiKey: '',
   baseUrl: 'https://invalid.example',
   consolidate: true,

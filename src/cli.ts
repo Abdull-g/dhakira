@@ -10,6 +10,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import type { QMDStore } from '@tobilu/qmd'
 import { onboardingGuidance } from './cli-onboarding.js'
+import { extractionMode } from './config/extraction.js'
 import type { WalletConfig } from './config/schema.js'
 import type { ControlReceipt } from './control/protocol.js'
 import {
@@ -277,7 +278,7 @@ function extractionProviderName(tool: ToolDef): string {
 }
 
 function extractionModelForTool(tool: ToolDef): string {
-  if (tool.envVar === 'ANTHROPIC_API_KEY') return 'claude-3-5-haiku-latest'
+  if (tool.envVar === 'ANTHROPIC_API_KEY') return 'claude-haiku-4-5-20251001'
   if (tool.envVar === 'OPENROUTER_API_KEY') return 'openai/gpt-4o-mini'
   return 'gpt-4o-mini'
 }
@@ -304,6 +305,7 @@ export function generateConfigYaml(
   addAnthropicWildcard: boolean,
   addOpenAIWildcard: boolean,
   extractionTool: ToolDef | null,
+  localExtraction = false,
 ): string {
   const lines: string[] = ['# Dhakira configuration', '']
 
@@ -371,8 +373,14 @@ export function generateConfigYaml(
     lines.push('extraction:')
     lines.push(`  model: ${extractionModelForTool(extractionTool)}`)
     lines.push(`  apiKey: env:${extractionTool.envVar}`)
-    lines.push(`  baseUrl: ${extractionTool.baseUrl}`)
+    const extractionUrl =
+      extractionTool.baseUrl === 'https://api.anthropic.com'
+        ? 'https://api.anthropic.com/v1'
+        : extractionTool.baseUrl
+    lines.push(`  baseUrl: ${extractionUrl}`)
     lines.push('')
+  } else if (localExtraction) {
+    lines.push('extraction:', '  local: true', '')
   }
 
   return lines.join('\n')
@@ -501,7 +509,7 @@ function printHelp(): void {
                record --event-id <event-id> --expected-revision <prv> --content-digest <64hex> --acknowledge-paused -- <text...>
                record --inspect <event-id>
     ${c.cyan('search')}     Search your captured memories: dhakira search "query"
-    ${c.cyan('extract')}    Regenerate your profile from captured conversations
+    ${c.cyan('extract')}    Extract facts from saved conversations (requires setup)
     ${c.cyan('consolidate')} Distill redundant memories into denser ones
     ${c.cyan('forget')}     Soft-forget expired + aged-superseded memories
     ${c.cyan('reindex')}    Refresh memories + turns lexical indexes (model-free; offline owner required)
@@ -582,15 +590,30 @@ async function commandInit(): Promise<void> {
       `  ${c.green('✓')} Found ${candidate.envVar} ${c.dim(`(${candidate.displayUrl})`)} — usable for memory synthesis.`,
     )
     const useExternal = await prompt(
-      `  Optional external extraction can send conversation text to ${extractionProviderName(candidate)} after known-secret filtering and may incur charges. Enable it? [y/N] `,
+      `  Optional external extraction can send conversation text to ${extractionProviderName(candidate)} (${extractionModelForTool(candidate)}) after known-secret filtering and may incur charges. Enable it? [y/N] `,
     )
     if (useExternal.toLowerCase() === 'y') {
       extractionTool = candidate
     }
   } else {
     console.log(
-      `  ${c.dim('No external model key found. Local capture and keyword recall do not require one. Optional enrichment may be unavailable.')}`,
+      `  ${c.dim('No external model key found. Local capture and keyword recall do not require one.')}`,
     )
+  }
+
+  let localExtraction = false
+  if (extractionTool === null) {
+    console.log('  On-device fact extraction is optional. Keyword recall works without it.')
+    console.log(
+      '  The first eligible job can download LiquidAI LFM2.5-1.2B Instruct (about 731 MB) from Hugging Face.',
+    )
+    console.log(
+      '  Model license: https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/main/LICENSE',
+    )
+    localExtraction =
+      (
+        await prompt('  Extract facts from saved conversations on this device? [y/N] ')
+      ).toLowerCase() === 'y'
   }
 
   // Base-URL proxy (SECONDARY path, for tools without hooks) — explicit opt-in.
@@ -644,6 +667,7 @@ async function commandInit(): Promise<void> {
         addAnthropicWildcard,
         addOpenAIWildcard,
         extractionTool,
+        localExtraction,
       ),
       { encoding: 'utf8', flag: 'wx' },
     )
@@ -660,6 +684,13 @@ async function commandInit(): Promise<void> {
     console.log(`  ${c.red('✗')} Failed to load config: ${configResult.error.message}\n`)
     process.exitCode = 1
     return
+  }
+  if (extractionTool === null) {
+    console.log(
+      localExtraction
+        ? '  On-device fact extraction enabled.'
+        : '  Fact extraction off. Local keyword recall is available.',
+    )
   }
   const hasLocal = detectedLocal.length > 0
   const hasCloud = proxyTools.length > 0 || extractionTool !== null
@@ -842,6 +873,13 @@ export async function commandExtract(): Promise<void> {
       return runExtraction(config.walletDir, store, config.extraction)
     },
   )
+  if (outcome.extractionDisabled) {
+    process.exitCode = 1
+    console.error(
+      'Fact extraction is off. Check extraction settings in config.yaml and any configured API key. Keyword recall works without extraction.',
+    )
+    return
+  }
   const result = outcome.result
   if (!result?.ok) {
     process.exitCode = 1
@@ -951,7 +989,12 @@ async function collectCliOperation<T>(
   kind: string,
   fallback: FailureCode,
   work: (config: WalletConfig, store: QMDStore) => Promise<T>,
-): Promise<{ result?: T; failure?: FailureCode; lifetime: CliStoreLifetime }> {
+): Promise<{
+  result?: T
+  failure?: FailureCode
+  lifetime: CliStoreLifetime
+  extractionDisabled?: true
+}> {
   const lifetime: CliStoreLifetime = { opened: false, closeAttempted: false, closed: false }
   let result: T | undefined
   let failure: FailureCode | undefined
@@ -960,6 +1003,8 @@ async function collectCliOperation<T>(
     const loaded = await loadConfig()
     if (!loaded.ok)
       return { lifetime, failure: safeFailureCode(loaded.error, 'CONFIGURATION_FAILED') }
+    if (kind === 'cli-extract' && extractionMode(loaded.value.extraction) === 'off')
+      return { lifetime, extractionDisabled: true }
     await withCliStore(
       loaded.value.walletDir,
       kind,

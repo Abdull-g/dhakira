@@ -2,6 +2,16 @@
 
 [Install Dhakira](../README.md#install) first. This guide uses the same wallet and project in both tools. It works best with a short example you can recognize without saving the answer in a file.
 
+## Fact extraction
+
+Capture saves the conversation. Keyword recall finds the original words. Neither needs fact extraction, which uses a model to infer facts from eligible conversations. Check the source before relying on an inference.
+
+- **Off (default):** decline external extraction if offered and press Enter at the on-device prompt. You can also decline proxy setup. Sharing is a separate choice.
+- **On this device:** choose on-device extraction during setup. The first eligible job may download about 731 MB of model weights to `~/.cache/dhakira/extraction-models/`. Dhakira checks that cache first. The weights are separate from Dhakira and subject to [LiquidAI’s license](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/main/LICENSE).
+- **External:** if you opt in, Dhakira can send conversation text to the named provider and you may be charged. A missing configured key does not switch you to on-device extraction.
+
+To change the local option, stop Dhakira and check `~/.dhakira/config.yaml`. Set `local: true` under `extraction:` with no `apiKey` entry to enable it. Remove the `local` setting to turn it off. Don’t combine the two options. Restart Dhakira to load the change. Turning extraction off doesn’t remove existing files.
+
 ## Before connecting
 
 Close both clients and back up their settings somewhere private. Dhakira edits `~/.claude/settings.json` and `~/.codex/config.toml` for the whole account. It may change formatting or remove comments. A separate project folder doesn’t isolate the account. Use a separate OS account if other work must stay out of this wallet.

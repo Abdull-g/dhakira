@@ -39,6 +39,7 @@ function makeConfig(): WalletConfig {
     tools: [],
     capture: { pipelineVersion: 'v2', debug: false },
     extraction: {
+      local: true,
       model: 'gpt-4o-mini',
       apiKey: '',
       baseUrl: 'https://api.openai.com/v1',
@@ -281,6 +282,17 @@ describe('dashboard API', () => {
     await request('GET', '/api/search?q=typescript&limit=999')
 
     expect(searchTurnsMock).toHaveBeenCalledWith(store, { query: 'typescript', limit: 50 })
+  })
+
+  it('POST /api/extract explains disabled extraction without invoking the runner', async () => {
+    await new Promise<void>((resolve) => server.close(() => resolve()))
+    const config = makeConfig()
+    config.extraction.local = false
+    await startApi(config)
+    const response = await request('POST', '/api/extract')
+    expect(response.status).toBe(409)
+    expect(response.body).toMatchObject({ ok: false, code: 'extraction_disabled' })
+    expect(runExtractionMock).not.toHaveBeenCalled()
   })
 
   it('POST /api/extract returns 200 and stats on success', async () => {

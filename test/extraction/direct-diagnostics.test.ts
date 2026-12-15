@@ -228,7 +228,8 @@ describe('direct exported extraction error boundaries', () => {
     const extract = vi
       .spyOn(prototype, 'extract')
       .mockResolvedValue({ ok: false, error: privateError() })
-    const config = kind === 'local' ? { ...externalConfig, apiKey: '' } : externalConfig
+    const config =
+      kind === 'local' ? { ...externalConfig, apiKey: '', local: true } : externalConfig
     expectSafeFailure(await callExtractionLLM(config, messages), 'EXTRACTION_REQUEST_FAILED')
     expect(extract).toHaveBeenCalledExactlyOnceWith(messages, undefined)
   })
@@ -240,7 +241,8 @@ describe('direct exported extraction error boundaries', () => {
     const prototype =
       kind === 'local' ? LocalLLMExtractor.prototype : ExternalLLMExtractor.prototype
     vi.spyOn(prototype, 'extract').mockRejectedValue(privateError())
-    const config = kind === 'local' ? { ...externalConfig, apiKey: '' } : externalConfig
+    const config =
+      kind === 'local' ? { ...externalConfig, apiKey: '', local: true } : externalConfig
     expectSafeFailure(await callExtractionLLM(config, messages), 'EXTRACTION_REQUEST_FAILED')
   })
 
@@ -251,7 +253,7 @@ describe('direct exported extraction error boundaries', () => {
     const failure = Object.defineProperty({ ok: false as const }, 'error', { get: inspect })
     vi.spyOn(LocalLLMExtractor.prototype, 'extract').mockResolvedValue(failure as Result<never>)
     expectSafeFailure(
-      await callExtractionLLM({ ...externalConfig, apiKey: '' }, messages),
+      await callExtractionLLM({ ...externalConfig, apiKey: '', local: true }, messages),
       'EXTRACTION_REQUEST_FAILED',
     )
     expect(inspect).not.toHaveBeenCalled()
@@ -264,7 +266,11 @@ describe('direct exported extraction error boundaries', () => {
     }
     const extract = vi.spyOn(LocalLLMExtractor.prototype, 'extract').mockResolvedValue(success)
     const options = { maxTokens: 17, temperature: 0.2 }
-    const result = await callExtractionLLM({ ...externalConfig, apiKey: '' }, messages, options)
+    const result = await callExtractionLLM(
+      { ...externalConfig, apiKey: '', local: true },
+      messages,
+      options,
+    )
     expect(result).toBe(success)
     expect(extract).toHaveBeenCalledExactlyOnceWith(messages, options)
     expect(extractContent(success.value)).toEqual({ ok: true, value: `${marker}_OUTPUT` })
