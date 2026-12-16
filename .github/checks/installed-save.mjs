@@ -108,6 +108,8 @@ test('installed payload matches the tarball and the build; reconnect, disconnect
     mkdirSync(join(env.HOME, dir))
     const path = join(env.HOME, dir, file)
     writeFileSync(path, codec.stringify(original))
+    // TOML tables may have null prototypes. Compare the same parser before and after.
+    const before = codec.parse(readFileSync(path, 'utf8'))
     cli(['connect', tool])
     cli(['connect', tool])
     const config = codec.parse(readFileSync(path, 'utf8'))
@@ -119,7 +121,7 @@ test('installed payload matches the tarball and the build; reconnect, disconnect
       )
     }
     cli(['disconnect', tool])
-    assert.deepEqual(codec.parse(readFileSync(path, 'utf8')), original)
+    assert.deepEqual(codec.parse(readFileSync(path, 'utf8')), before)
   }
 })
 

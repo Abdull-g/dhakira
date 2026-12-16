@@ -121,7 +121,9 @@ it('starts with the product promise, not an upgrade or an experiment', () => {
 })
 
 it('checks the command and wallet before installation, then asks for both clients’ review', () => {
-  const beforeSetup = readme.split('git clone --depth 1')[0]
+  const install = readme.search(/^(?:git clone --depth 1|npm install -g dhakira@)/m)
+  expect(install).toBeGreaterThan(0)
+  const beforeSetup = readme.slice(0, install)
   expect(beforeSetup).toContain('command -v dhakira')
   expect(beforeSetup).toContain('npm list -g dhakira --depth=0')
   expect(beforeSetup).toContain('~/.dhakira/')

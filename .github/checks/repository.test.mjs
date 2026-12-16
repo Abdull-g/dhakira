@@ -55,19 +55,21 @@ test('keep the installer, lockfile and documentation on one version', () => {
   )
   const fromSource = `git clone --depth 1 https://github.com/Abdull-g/${pkg.name}.git\ncd ${pkg.name}\nnpm ci\nnpm run build\nnpm link --ignore-scripts\ndhakira --version`
   const registry = `npm install -g ${pkg.name}@${pkg.version}\ndhakira --version`
-  assert.ok(readme.includes(pkg.private ? fromSource : registry))
-  if (pkg.private) {
-    assert.ok(!readme.includes('npm install -g dhakira'))
-    const beforeInstall = readme.split(fromSource)[0]
-    for (const warning of [
-      'command -v dhakira',
-      'npm list -g dhakira --depth=0',
-      '~/.dhakira/',
-      'guides/handoff.md#upgrading',
-    ]) {
-      assert.ok(beforeInstall.includes(warning), `missing setup check: ${warning}`)
-    }
+  const install = pkg.private ? fromSource : registry
+  assert.ok(readme.includes(install))
+  assert.ok(!readme.includes(pkg.private ? 'npm install -g dhakira' : 'npm link --ignore-scripts'))
+  const beforeInstall = readme.split(install)[0]
+  for (const warning of [
+    'command -v dhakira',
+    'npm list -g dhakira --depth=0',
+    '~/.dhakira/',
+    'guides/handoff.md#upgrading',
+  ]) {
+    assert.ok(beforeInstall.includes(warning), `missing setup check: ${warning}`)
   }
+  const guide = read('guides/handoff.md')
+  assert.ok(guide.includes(pkg.private ? 'npm unlink -g dhakira' : 'npm uninstall -g dhakira'))
+  if (!pkg.private) assert.ok(!guide.includes('npm link'))
   assert.ok(read('CHANGELOG.md').includes(`## ${pkg.version} ·`))
   assert.ok(pkg.files.includes('dist/'))
   for (const file of pkg.files) {

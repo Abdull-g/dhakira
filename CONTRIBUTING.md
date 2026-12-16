@@ -30,3 +30,5 @@ The metadata job checks tracked paths, links and package metadata without instal
 Read the staged diff, including filenames. Don’t include logs, credentials, conversation data, request metadata, machine paths, generated files or private notes. Describe the user-visible change, evidence and what remains unverified. Resolve review threads before merging. Changes to storage, privacy or release behavior need a second review.
 
 A merge doesn’t publish to npm. Review the exact package contents and test a clean global install, existing-user behavior, disconnect and both signed-in clients before release. Match the package version, lockfile, installation instructions, changelog and tag. Don’t publish from a contributor checkout or from a pull-request job.
+
+For 0.4.0, signed-in client checks are deferred. The release notes distinguish synthetic hook tests from live client verification.

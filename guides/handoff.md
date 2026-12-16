@@ -29,7 +29,7 @@ Inspect the two commands in each client. They should use the installed Node exec
 
 ### If connecting stops
 
-- **Temporary installation:** `npx` can discard the command that a hook needs later. Use the linked installation in the [README](../README.md#install).
+- **Temporary installation:** `npx` can discard the command that a hook needs later. Use the global installation in the [README](../README.md#install).
 - **Custom location or link:** Dhakira expects the default client directory and a regular settings file owned by your account. Don’t change a managed configuration or redirect a profile just to connect.
 - **Unrecognized command:** don’t approve a second copy. Review the existing entries against your backup. A previously installed command may still be active.
 - **Interrupted settings update:** the new settings may already be active. Close the client and back up both files. If you can’t verify the extra staging name refers to the same file, leave both in place and ask for help. Never delete the client settings to clear a warning.
@@ -80,4 +80,4 @@ Review the settings against your backups. Confirm the Dhakira commands are gone 
 
 If the service is running, request `dhakira stop`. Confirm shutdown in the original terminal and check `dhakira status`. If shutdown is uncertain, stop here. Don’t edit the wallet or remove a lock. Check separately for login services left by older versions.
 
-To remove the command created by `npm link`, run `npm unlink -g dhakira`. This doesn’t delete `~/.dhakira/`, client history or provider copies. It isn’t a secure erase or a backup procedure.
+To remove the global command, run `npm uninstall -g dhakira`. This doesn’t delete `~/.dhakira/`, client history or provider copies. It isn’t a secure erase or a backup procedure.
