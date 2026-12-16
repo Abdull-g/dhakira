@@ -16,7 +16,7 @@ npm run build
 npm run test:run -- --maxWorkers=1 --no-file-parallelism test/architecture test/hooks test/cli/onboarding-guidance.test.ts test/cli/symlinked-entry.test.ts test/integration/baseline-replay.test.ts test/integration/corpus-replay.test.ts
 ```
 
-The PR workflow checks tracked paths, links and package metadata. It doesn’t install dependencies or publish. Run the build and behavior checks separately. These are focused checks, not a full release test. Run the tests for the area you changed as well. Some tests start local services or use native models. Check prerequisites before running them. Never use a real wallet or a recorded chat as a fixture.
+The metadata job checks tracked paths, links and package metadata without installing dependencies. For branches in this repository a separate Linux job builds the package, installs it in a disposable prefix and checks synthetic saves across shutdown and restart. It uses no client accounts and never publishes. These are focused checks, not a full release test. Run the tests for the area you changed as well. Some tests start local services or use native models. Check prerequisites before running them. Never use a real wallet or a recorded chat as a fixture.
 
 ## What to protect
 
