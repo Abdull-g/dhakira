@@ -35,7 +35,8 @@ import { projectRecallLifecycle, readLifecycleEpoch } from './store/lifecycle.js
 import type { RecallProjection } from './store/lifecycle-types.js'
 import type { PrivacyScope } from './store/owner-privacy.js'
 import { isVerifiedProject, readVerifiedPolicy } from './store/policy.js'
-import { isWalletWriteLockError, withWalletWriteLock } from './store/wallet-lock.js'
+import { withYieldingWalletLock } from './store/capture-recall.js'
+import { isWalletWriteLockError } from './store/wallet-lock.js'
 import { currentWalletRuntime, type WalletRuntime } from './store/wallet-runtime.js'
 import {
   loadVerifiedDocument,
@@ -275,7 +276,7 @@ async function recallOnceOwned(
   // 'only' still admits legacy global hits; the canonical projection below is stricter.
   const retrieved = searchResult.ok ? searchResult.value : []
   try {
-    let prepared = await withWalletWriteLock(deps.config.walletDir, () =>
+    let prepared = await withYieldingWalletLock(owner, deps.config.walletDir, () =>
       prepareRecallSnapshot(deps, retrieved, projectId, t0, empty, privacy, query),
     )
     // Time and live incognito can change without a file writer, including during
@@ -285,7 +286,7 @@ async function recallOnceOwned(
     const fallback = prepared.ownerFallback
     if (Date.now() >= prepared.validUntil && fallback && Date.now() >= fallback.inferredUntil) {
       // One fresh owner-only snapshot, not another search or an unbounded retry.
-      prepared = await withWalletWriteLock(deps.config.walletDir, () =>
+      prepared = await withYieldingWalletLock(owner, deps.config.walletDir, () =>
         prepareOwnerOnlySnapshot(
           deps,
           fallback.baseline,
@@ -701,7 +702,7 @@ export async function withValidatedRecallDelivery<T>(
     return await proof.owner.run('recall:delivery', async () => {
       await refreshRecallPrivacy(proof.privacy, proof.deps.config.walletDir)
       if (proof.mirror.incognito) return undefined
-      return withWalletWriteLock(proof.deps.config.walletDir, async () => {
+      return withYieldingWalletLock(proof.owner, proof.deps.config.walletDir, async () => {
         assertRecallPrivacy(proof.privacy)
         const snapshot = await snapshotForDelivery(proof)
         assertRecallPrivacy(proof.privacy)

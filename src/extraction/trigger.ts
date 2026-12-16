@@ -11,6 +11,7 @@ import {
   openCaptureLedgerScan,
   readCommittedCapture,
 } from '../capture/commit.js'
+import { extractionMode } from '../config/extraction.js'
 import type { WalletConfig } from '../config/schema.js'
 import { getStoreRuntime } from '../retrieval/store.js'
 import {
@@ -73,7 +74,7 @@ export interface CommittedCaptureDiscovery {
   /** Startup/explicit retry; also checks legacy persisted extraction intent. */
   resume(): void
   /** Call after ANY fact/index owner releases, not only after extraction. */
-  jobCompleted(): void
+  jobCompleted(source?: 'observation'): void
   /** Irreversible for this handle. Admitted work finishes; queued roots cancel. */
   stopScheduling(): void
   /** Includes queued continuations and admitted work, not dormant durable intent. */
@@ -162,12 +163,22 @@ class DiscoveryController implements CommittedCaptureDiscovery {
     this.schedule()
   }
 
-  jobCompleted(): void {
+  jobCompleted(source?: 'observation'): void {
     if (this.stopped || this.config.incognito) return
+    // A read may release a lease that just blocked this job, but it cannot
+    // create a missing publication. Only retry after actual contention.
+    if (source === 'observation') {
+      if (this.running) {
+        this.indexCompletedDuringJob = true
+        return
+      }
+      if (!this.ownerBusy) return
+    }
     if (this.running) {
       // A runtime may call this from runJob's finally. Do not let discovery's
       // own completion generate an endless scan/completion feedback loop.
-      if (this.insideIndexCapture) this.indexCompletedDuringJob = true
+      // The blocking owner may finish while the failed scan is still closing.
+      if (this.insideIndexCapture || this.ownerBusy) this.indexCompletedDuringJob = true
       else if (this.insideThunk) this.ownerCompletedDuringJob = true
       return
     }
@@ -405,6 +416,8 @@ class DiscoveryController implements CommittedCaptureDiscovery {
   }
 
   private eligible(state: ExtractionState): boolean {
+    // Discovery still indexes verified turns when model processing is off.
+    if (extractionMode(this.config.extraction) === 'off') return false
     const lastRunAt = this.enrolled
       ? state.processingCurrent?.privacy.revision === this.privacyRevision
         ? (state.processingCurrent?.lastRunAt ?? null)

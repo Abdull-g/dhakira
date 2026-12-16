@@ -1,5 +1,6 @@
 // Engine-only admission. Config mirrors/caller callbacks never grant permission.
 import { resolve } from 'node:path'
+import { withYieldingWalletLock } from '../store/capture-recall.js'
 import {
   admitOwnerPrivacy,
   assertOwnerPrivacyEffect,
@@ -204,6 +205,7 @@ export async function withCapturePrivacyEffect<T>(
   context: CapturePrivacyContext,
   effect: (reassert: () => Promise<void>) => Promise<T>,
   afterLock?: () => Promise<void>,
+  priority: 'capture' | 'deferred-index' = 'capture',
 ): Promise<T> {
   const entry = admission(context)
   // Serialize only short local publications. No permit is held in this wait,
@@ -217,7 +219,7 @@ export async function withCapturePrivacyEffect<T>(
   return (async () => {
     try {
       await previous
-      return await withWalletWriteLock(walletDir, async () => {
+      const publish = async () => {
         admission(context)
         if (afterLock) {
           await afterLock()
@@ -230,7 +232,11 @@ export async function withCapturePrivacyEffect<T>(
           await assertOwnerPrivacyEffect(entry.owner, permit)
           return value
         })
-      })
+      }
+      // Yield before acquiring the lock file, never from inside a privacy permit.
+      return priority === 'deferred-index'
+        ? await withYieldingWalletLock(entry.owner, walletDir, publish)
+        : await withWalletWriteLock(walletDir, publish)
     } finally {
       release()
       if (effectTails.get(entry.owner) === tail) effectTails.delete(entry.owner)

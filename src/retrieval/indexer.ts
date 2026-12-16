@@ -269,7 +269,7 @@ async function indexVerifiedTurn(
   }
 
   // Register content (content-addressable — INSERT OR IGNORE on duplicate hash)
-  const result = await withCapturePrivacyEffect(walletDir, privacy, async () => {
+  const publish = async () => {
     if (processing) {
       try {
         // Final managed admission AFTER the capture permit's ownership await.
@@ -290,7 +290,14 @@ async function indexVerifiedTurn(
     if (current) internal.updateDocument(current.id, title, hash, now)
     else internal.insertDocument('turns', dbPath, title, hash, now, now)
     return { entered: true } as const
-  })
+  }
+  const result = await withCapturePrivacyEffect(
+    walletDir,
+    privacy,
+    publish,
+    undefined,
+    processing ? 'deferred-index' : 'capture',
+  )
   if (!result.entered) throw result.error
   // Entered includes a genuine no-op; drain alone cannot erase its completion.
 

@@ -17,3 +17,21 @@ jobs:
           fetch-depth: 1
       - name: Check the public tree, documentation and package metadata
         run: node --test .github/checks/repository.test.mjs
+
+  installed-package:
+    name: Installed package save and restart
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: read
+    steps:
+      - name: Check out proposed merge
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Build and exercise the package in a temporary prefix
+        env:
+          HOSTED_RUNNER: ${{ runner.environment }}
+        run: bash .github/checks/installed-package.sh

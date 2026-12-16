@@ -42,6 +42,7 @@ afterEach(async () => {
 async function run() {
   return runExtraction(wallet, store, {
     model: 'forbidden',
+    local: true,
     apiKey: '',
     baseUrl: 'https://invalid.example',
   })

@@ -61,6 +61,19 @@ function privateError() {
     stack: marker,
   })
 }
+it('explains disabled manual extraction without opening a wallet or changing it', async () => {
+  mocks.config.mockResolvedValueOnce({
+    ok: true,
+    value: { walletDir: wallet, extraction: { apiKey: '' } },
+  })
+  await cli.commandExtract()
+  expect(output()).toContain('Fact extraction is off.')
+  expect(output()).not.toContain('Extraction complete')
+  expect(mocks.open).not.toHaveBeenCalled()
+  expect(mocks.extract).not.toHaveBeenCalled()
+  expect(process.exitCode).toBe(1)
+})
+
 beforeEach(async () => {
   vi.clearAllMocks()
   runtime = undefined
@@ -68,7 +81,10 @@ beforeEach(async () => {
   process.exitCode = 0
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
-  mocks.config.mockResolvedValue({ ok: true, value: { walletDir: wallet, extraction: {} } })
+  mocks.config.mockResolvedValue({
+    ok: true,
+    value: { walletDir: wallet, extraction: { local: true, apiKey: '' } },
+  })
   update = vi.fn(async () => {
     expect(currentWalletRuntime()).toBe(runtime)
     await assertWalletWriteLock(wallet)

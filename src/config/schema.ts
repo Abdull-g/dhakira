@@ -24,6 +24,8 @@ export interface WalletConfig {
   }
 
   extraction: {
+    /** Explicit permission for on-device fact extraction and its model download. */
+    local?: boolean
     /** Model to use for extraction */
     model: string
     /** API key for extraction LLM (can use env: prefix) */

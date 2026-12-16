@@ -56,7 +56,6 @@
     "url": "https://github.com/Abdull-g/dhakira/issues"
   },
   "license": "MIT",
-  "private": true,
   "devDependencies": {
     "@biomejs/biome": "^2.4.8",
     "@types/node": "^25.5.0",

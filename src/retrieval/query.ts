@@ -55,6 +55,8 @@ export function ownerTopic(
   if (!wanted.some((term) => /\p{L}/u.test(term))) return () => false
   const exact = wanted.filter((term) => /[\p{N}_-]/u.test(term))
   const minimum = Math.min(wanted.length, 2)
+  // Apply the same strict, single-field engine-name rule to owner corrections.
+  const database = wanted.includes('database') ? recallKeywords(query) : undefined
   return (text, exchange) => {
     // Pair ordinary topic words across one source and its replacement. Start
     // over on each call, never combining independent sources or corrections.
@@ -63,7 +65,9 @@ export function ownerTopic(
     for (const part of parts) {
       // A loose number from a different field must not turn Dock 80 into Dock 8.
       if (exact.length) present.clear()
-      for (const term of terms(part.slice(0, MAX_RECALL_QUERY_CHARS))) present.add(term)
+      const bounded = part.slice(0, MAX_RECALL_QUERY_CHARS)
+      if (database?.matches(bounded)) return true
+      for (const term of terms(bounded)) present.add(term)
       if (!exact.every((term) => present.has(term))) continue
       let matched = 0
       for (const term of wanted) if (present.has(term) && ++matched === minimum) return true
@@ -71,6 +75,11 @@ export function ownerTopic(
     return false
   }
 }
+
+// Category names are often absent from decisions (e.g. “we chose SQLite”).
+// Expand only with an exact compound identifier, and still require evidence
+// of the category in the dialogue. An ID alone cannot substitute for a topic.
+const databaseNames = ['sqlite', 'postgres', 'postgresql', 'mysql', 'mariadb', 'mongodb', 'duckdb']
 
 /** One bounded lexical plan, never model input. Keep quoted and exclusion
  * syntax intact. Reject prefix/metadata coincidences using both dialogue roles. */
@@ -89,13 +98,23 @@ export function recallKeywords(
     (wanted.length < 2 && !wanted.some((term) => /[-_]/u.test(term)))
   )
     return
-  const lexical = wanted.join(' ').replace(/[_-]/g, ' ')
+  const namedDatabase =
+    wanted.includes('database') &&
+    wanted.some((word) => /[-_]/u.test(word) && /\p{N}/u.test(word) && /\p{L}/u.test(word))
+  const required = namedDatabase ? wanted.filter((word) => word !== 'database') : wanted
+  const lexical = required.join(' ').replace(/[_-]/g, ' ')
   if (lexical === query.toLowerCase() && !/\p{N}/u.test(lexical)) return
   return {
     query: lexical,
     matches(text) {
       const present = new Set(terms(text))
-      return wanted.every((term) => present.has(term))
+      if (
+        namedDatabase &&
+        !present.has('database') &&
+        !databaseNames.some((name) => present.has(name))
+      )
+        return false
+      return required.every((term) => present.has(term))
     },
   }
 }

@@ -2,6 +2,16 @@
 
 [Install Dhakira](../README.md#install) first. This guide uses the same wallet and project in both tools. It works best with a short example you can recognize without saving the answer in a file.
 
+## Fact extraction
+
+Capture saves the conversation. Keyword recall finds the original words. Neither needs fact extraction, which uses a model to infer facts from eligible conversations. Check the source before relying on an inference.
+
+- **Off (default):** decline external extraction if offered and press Enter at the on-device prompt. You can also decline proxy setup. Sharing is a separate choice.
+- **On this device:** choose on-device extraction during setup. The first eligible job may download about 731 MB of model weights to `~/.cache/dhakira/extraction-models/`. Dhakira checks that cache first. The weights are separate from Dhakira and subject to [LiquidAI’s license](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/main/LICENSE).
+- **External:** if you opt in, Dhakira can send conversation text to the named provider and you may be charged. A missing configured key does not switch you to on-device extraction.
+
+To change the local option, stop Dhakira and check `~/.dhakira/config.yaml`. Set `local: true` under `extraction:` with no `apiKey` entry to enable it. Remove the `local` setting to turn it off. Don’t combine the two options. Restart Dhakira to load the change. Turning extraction off doesn’t remove existing files.
+
 ## Before connecting
 
 Close both clients and back up their settings somewhere private. Dhakira edits `~/.claude/settings.json` and `~/.codex/config.toml` for the whole account. It may change formatting or remove comments. A separate project folder doesn’t isolate the account. Use a separate OS account if other work must stay out of this wallet.
@@ -19,7 +29,7 @@ Inspect the two commands in each client. They should use the installed Node exec
 
 ### If connecting stops
 
-- **Temporary installation:** `npx` can discard the command that a hook needs later. Use the linked installation in the [README](../README.md#install).
+- **Temporary installation:** `npx` can discard the command that a hook needs later. Use the global installation in the [README](../README.md#install).
 - **Custom location or link:** Dhakira expects the default client directory and a regular settings file owned by your account. Don’t change a managed configuration or redirect a profile just to connect.
 - **Unrecognized command:** don’t approve a second copy. Review the existing entries against your backup. A previously installed command may still be active.
 - **Interrupted settings update:** the new settings may already be active. Close the client and back up both files. If you can’t verify the extra staging name refers to the same file, leave both in place and ask for help. Never delete the client settings to clear a warning.
@@ -70,4 +80,4 @@ Review the settings against your backups. Confirm the Dhakira commands are gone 
 
 If the service is running, request `dhakira stop`. Confirm shutdown in the original terminal and check `dhakira status`. If shutdown is uncertain, stop here. Don’t edit the wallet or remove a lock. Check separately for login services left by older versions.
 
-To remove the command created by `npm link`, run `npm unlink -g dhakira`. This doesn’t delete `~/.dhakira/`, client history or provider copies. It isn’t a secure erase or a backup procedure.
+To remove the global command, run `npm uninstall -g dhakira`. This doesn’t delete `~/.dhakira/`, client history or provider copies. It isn’t a secure erase or a backup procedure.

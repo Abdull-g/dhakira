@@ -6,6 +6,7 @@ import { dirname } from 'node:path'
 import type { QMDStore } from '@tobilu/qmd'
 import { parse } from 'yaml'
 
+import { extractionMode } from '../config/extraction.js'
 import type { WalletConfig } from '../config/schema.js'
 import { getStoreRuntime } from '../retrieval/store.js'
 import { clampScore, heuristicSalience } from '../salience/heuristic.js'
@@ -1167,6 +1168,8 @@ export async function runExtraction(
   store: QMDStore,
   config: WalletConfig['extraction'],
 ): Promise<Result<ExtractionStats>> {
+  if (extractionMode(config) === 'off')
+    return { ok: false, error: new Error('Fact extraction is off.') }
   try {
     return await withProcessingActivity(
       walletDir,

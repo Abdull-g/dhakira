@@ -121,7 +121,13 @@ function mergeWithDefaults(raw: unknown): WalletConfig {
     },
     extraction: {
       model: getString(extractionRaw.model, d.extraction.model),
-      apiKey: resolveEnvKey(getString(extractionRaw.apiKey, d.extraction.apiKey)),
+      // Keep extraction references unresolved until use. Missing credentials
+      // and conflicting settings must never imply local consent.
+      local: extractionRaw.local === true && extractionRaw.apiKey === undefined,
+      apiKey:
+        extractionRaw.local !== undefined && extractionRaw.local !== false
+          ? ''
+          : getString(extractionRaw.apiKey, d.extraction.apiKey),
       baseUrl: getString(extractionRaw.baseUrl, d.extraction.baseUrl),
       // Missing → false (dark by default).
       consolidate: getBoolean(extractionRaw.consolidate, d.extraction.consolidate ?? false),

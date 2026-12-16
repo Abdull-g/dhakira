@@ -148,7 +148,12 @@ export function createDashboardServer(
         await handleApi(req, res)
         await sent
       }
-      const task = runtime ? runtime.run('http:api', handled) : handled()
+      // Scheduling hint only. A read can release a busy lease, but cannot commit a capture.
+      const path = url.split('?', 1)[0]
+      const observe =
+        (req.method === 'GET' && (path === '/api/status' || path === '/api/turns')) ||
+        (req.method === 'POST' && path === '/api/recall')
+      const task = runtime ? runtime.run(observe ? 'http:observe' : 'http:api', handled) : handled()
       task.catch((err: unknown) => sendApiFailure(res, err))
     } else {
       serveStatic(res, url).catch((_err: unknown) => {

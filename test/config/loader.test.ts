@@ -309,3 +309,47 @@ tools:
     })
   })
 })
+
+describe('local extraction consent at the config boundary', () => {
+  it('does not retain a resolved extraction credential or follow a nested reference', async () => {
+    const { extractionMode } = await import('../../src/config/extraction.js')
+    vi.stubEnv('DHAKIRA_EXAMPLE', 'synthetic')
+    vi.stubEnv('DHAKIRA_OTHER', 'synthetic-other')
+    try {
+      vi.mocked(fsMock.readFile).mockResolvedValue(
+        'extraction: { apiKey: env:DHAKIRA_EXAMPLE }' as never,
+      )
+      const result = await loadConfig('/custom/wallet')
+      if (!result.ok) throw result.error
+      const cfg = result.value.extraction
+      expect(extractionMode(cfg)).toBe('external')
+      vi.stubEnv('DHAKIRA_EXAMPLE', undefined)
+      expect(extractionMode(cfg)).toBe('off')
+      vi.stubEnv('DHAKIRA_EXAMPLE', 'env:DHAKIRA_OTHER')
+      expect(extractionMode(cfg)).toBe('off')
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+  it('does not select a provider from conflicting or malformed settings', async () => {
+    for (const local of ['true', '"true"', '1', 'null']) {
+      vi.mocked(fsMock.readFile).mockResolvedValue(
+        `extraction: { local: ${local}, apiKey: synthetic }` as never,
+      )
+      const result = await loadConfig('/custom/wallet')
+      expect(result.ok && result.value.extraction).toMatchObject({ apiKey: '', local: false })
+    }
+  })
+  it.each([
+    ['{}', false],
+    ['{ local: true }', true],
+    ['{ local: "true" }', false],
+    ['{ apiKey: "env:DHAKIRA_UNSET_EXTRACT_KEY" }', false],
+    ['{ local: true, apiKey: "env:DHAKIRA_UNSET_EXTRACT_KEY" }', false],
+  ] as const)('reads %s without guessing at permission', async (raw, local) => {
+    vi.mocked(fsMock.readFile).mockResolvedValue(`extraction: ${raw}\n` as never)
+    const result = await loadConfig('/custom/wallet')
+    expect(result.ok).toBe(true)
+    if (result.ok) expect(result.value.extraction.local).toBe(local)
+  })
+})

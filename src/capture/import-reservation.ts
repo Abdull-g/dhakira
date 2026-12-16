@@ -184,6 +184,7 @@ export async function withCaptureImportReservation<T>(
   identity: Identity,
   work: () => Promise<T>,
   runtime?: WalletRuntime,
+  beforeInspection?: () => Promise<void>,
 ): Promise<T> {
   const inherited = scopes.getStore()
   const root = captureWalletRoot(walletDir)
@@ -218,6 +219,17 @@ export async function withCaptureImportReservation<T>(
     const alreadyOwned = runtime ?? currentWalletRuntime()
     if (initial) {
       scope.rootIdentity = rootIdentity(initial, scope)
+      if (alreadyOwned && beforeInspection) {
+        // An earlier capture or recall can still be changing this root.
+        // Latch visible imports now, never an absence verdict. Pin the same
+        // root and use this same sticky reader for the stable inspection below.
+        try {
+          await scope.reader.noteQueuedImport()
+          await withCaptureActivity(root, 'capture:wait-turn', beforeInspection, alreadyOwned)
+        } catch {
+          deny(scope)
+        }
+      }
       if (alreadyOwned) await observe(scope)
     } else if (alreadyOwned) deny(scope)
     return await scopes.run(scope, () =>

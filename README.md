@@ -28,20 +28,16 @@ Your memory lives in a folder you own. No Dhakira account required.
 
 ## Install
 
-You’ll need Git, Node.js with npm, and a terminal on macOS or Linux. Use Node.js 22.22.3 for these steps. Some dependencies may need native build tools.
+Use Node.js 22.22.3 with npm on macOS or Linux. Some dependencies may need native build tools. npm handles QMD, SQLite and the llama.cpp bindings. You don’t need to install them separately.
 
-Use a clean account. Run `command -v dhakira` and `npm list -g dhakira --depth=0`. No command and an empty list are what you want. If either finds Dhakira or `~/.dhakira/` exists, stop here. [Check your setup](guides/handoff.md#upgrading) before linking a new command.
+Before installing, run `command -v dhakira` and `npm list -g dhakira --depth=0`. If either finds Dhakira or `~/.dhakira/` exists, stop and [check your setup](guides/handoff.md#upgrading). A fresh account should have no command and an empty list.
 
 ```sh
-git clone --depth 1 https://github.com/Abdull-g/dhakira.git
-cd dhakira
-npm ci
-npm run build
-npm link --ignore-scripts
+npm install -g dhakira@0.4.0
 dhakira --version
 ```
 
-`npm link` puts the `dhakira` command on your path. Keep the folder where it is. The command and your tool connections use files inside it.
+You should see `0.4.0`. If the version is different, check which command your terminal found before you connect your tools.
 
 ## Usage
 
@@ -51,7 +47,9 @@ dhakira --version
 dhakira init
 ```
 
-For local memory, say **no** to external extraction if offered and **no** to proxy setup. You don’t need to give Dhakira an API key. Claude Code and Codex use their own sign-ins.
+For capture and keyword recall, press **Enter** at each optional prompt. You don’t need an API key or a separate model. Claude Code and Codex use their own sign-ins.
+
+**Fact extraction is optional.** Choose on-device extraction only if you want Dhakira to process eligible conversations in the background. It can download [LiquidAI LFM2.5-1.2B Instruct](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct) (about 731 MB) from Hugging Face when first needed. Its [model license](https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct/blob/main/LICENSE) has commercial-use limits. [See your options](guides/handoff.md#fact-extraction).
 
 `init` creates your memory folder, `~/.dhakira/`, and starts Dhakira in the foreground. Leave this terminal open. When the [dashboard](http://127.0.0.1:4101) is ready, open a second terminal.
 
@@ -128,6 +126,8 @@ dhakira doctor       Check how long a local lookup takes
 dhakira reset        Unavailable. This command deletes nothing.
 dhakira help         Show all commands
 ```
+
+If you need the last exchange, check it in **Source memory** before stopping Dhakira. Closing the service mid-save can leave an incomplete local record that won’t be recalled.
 
 `stop` reports separately when the service has finished pending work and closed its resources. That doesn’t prove the process has exited or that it’s safe to modify the wallet. [Disconnect your tools before uninstalling](guides/handoff.md#disconnect-and-uninstall).
 

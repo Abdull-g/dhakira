@@ -63,7 +63,8 @@ let wallet: string, owner: WalletRuntime, store: QMDStore
 const handles: Awaited<ReturnType<typeof fs.open>>[] = []
 const releases: Array<() => void> = []
 const jobs: Promise<unknown>[] = []
-const config = getDefaults().extraction
+// These tests exercise the model boundary with a mocked, explicitly authorized extractor.
+const config = { ...getDefaults().extraction, local: true }
 function gate() {
   let resolve!: () => void
   const promise = new Promise<void>((r) => {
@@ -482,7 +483,7 @@ it('enrolled discovery ignores old threshold intent but ten fresh members still 
   const discovery = createCommittedCaptureDiscovery(
     wallet,
     store,
-    { ...getDefaults(), walletDir: wallet },
+    { ...getDefaults(), walletDir: wallet, extraction: config },
     { runJob: (work) => owner.run('discovery', work), pageSize: 4 },
   )
   try {

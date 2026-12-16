@@ -18,9 +18,9 @@ describe('resolveExtractor', () => {
     expect(extractor).toBeInstanceOf(ExternalLLMExtractor)
   })
 
-  it('returns a local singleton when apiKey is empty', () => {
-    const first = resolveExtractor({ ...BASE_CONFIG, apiKey: '' })
-    const second = resolveExtractor({ ...BASE_CONFIG, apiKey: '' })
+  it('reuses a local engine only with explicit permission', () => {
+    const first = resolveExtractor({ ...BASE_CONFIG, apiKey: '', local: true })
+    const second = resolveExtractor({ ...BASE_CONFIG, apiKey: '', local: true })
 
     expect(first).toBeInstanceOf(LocalLLMExtractor)
     expect(second).toBe(first)
@@ -28,13 +28,14 @@ describe('resolveExtractor', () => {
 
   it('resolves env: apiKey syntax before choosing extractor', () => {
     delete process.env.DHAKIRA_TEST_EXTRACTION_KEY
-    const local = resolveExtractor({ ...BASE_CONFIG, apiKey: 'env:DHAKIRA_TEST_EXTRACTION_KEY' })
+    expect(() =>
+      resolveExtractor({ ...BASE_CONFIG, apiKey: 'env:DHAKIRA_TEST_EXTRACTION_KEY' }),
+    ).toThrow('Fact extraction is not configured')
 
     process.env.DHAKIRA_TEST_EXTRACTION_KEY = 'real-key'
     const external = resolveExtractor({ ...BASE_CONFIG, apiKey: 'env:DHAKIRA_TEST_EXTRACTION_KEY' })
     delete process.env.DHAKIRA_TEST_EXTRACTION_KEY
 
-    expect(local).toBeInstanceOf(LocalLLMExtractor)
     expect(external).toBeInstanceOf(ExternalLLMExtractor)
   })
 })

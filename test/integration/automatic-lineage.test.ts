@@ -202,6 +202,7 @@ beforeEach(async () => {
   config.extraction = {
     ...config.extraction,
     model: 'synthetic',
+    local: true,
     apiKey: '',
     baseUrl: 'https://invalid.example',
     consolidate: false,
@@ -1074,12 +1075,17 @@ it.each([
       vi.spyOn(locks, 'withWalletWriteLock').mockImplementation(
         async <T>(dir: string, work: () => Promise<T>): Promise<T> => {
           const value = await locked(dir, work)
+          // Recall separates a callback failure from an unconfirmed lease release.
+          // Advance only after the real lock has returned a successful snapshot.
+          const snapshot = value && typeof value === 'object' && 'ok' in value && value.ok === true && 'value' in value
+            ? value.value
+            : value
           if (
             !advanced &&
-            value &&
-            typeof value === 'object' &&
-            'result' in value &&
-            'validUntil' in value
+            snapshot &&
+            typeof snapshot === 'object' &&
+            'result' in snapshot &&
+            'validUntil' in snapshot
           ) {
             advanced = true
             vi.setSystemTime(new Date(expiry + 1))

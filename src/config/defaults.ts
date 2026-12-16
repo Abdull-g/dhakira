@@ -26,6 +26,7 @@ export function getDefaults(): WalletConfig {
     },
 
     extraction: {
+      local: false,
       model: 'gpt-4o-mini',
       apiKey: '',
       baseUrl: 'https://api.openai.com/v1',

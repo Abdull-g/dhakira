@@ -1,13 +1,18 @@
 # Changelog
 
-## 0.4.0 · Unreleased
+## 0.4.0 · 2026-12-16
 
 - Inspect a saved decision, its project and the original exchange in Source memory. Review a correction or retire the source from automatic recall without rewriting history.
 - Choose same-project sharing separately from local capture. Pause automatic memory or exclude future captures. Unscoped history stays available for local inspection.
 - Use local keyword search. The service waits for its initial index pass before accepting requests. Overlapping proxy captures are sequenced and recheck privacy before writing.
+- Give a save priority when a lookup overlaps it. A busy lookup can return no context rather than interfere with the record. Checking status and refreshing sources no longer start an idle rescan.
+- Choose whether to extract facts during setup. Capture and keyword recall work without a model download. A missing external key no longer selects a local model.
+- Find a database decision by its exact project code even when the conversation names the database engine rather than using the word “database”.
 - Run `dhakira --version` to identify the installed command. First launch stays in the foreground and leaves login settings alone. Existing login items aren’t changed.
 - Reconnecting refreshes recognized hook paths. Disconnecting preserves unrelated handlers. A newly created Codex configuration can be connected again after removal.
 - Replaced recorded traffic in the test suite with synthetic requests and responses.
+
+**Verification:** The packaged hooks were tested with synthetic events, not signed-in Claude Code or Codex sessions. If the service shuts down during a save, the unfinished exchange can remain on disk without becoming available for recall.
 
 **Compatibility:** new wallets only. An in-place upgrade from 0.3.x, secure deletion and restore aren’t verified. Model-assisted search isn’t active in the running service. See the [setup guide](guides/handoff.md).
 

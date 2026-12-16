@@ -198,6 +198,7 @@ beforeEach(async () => {
     incognito: false,
     extraction: {
       apiKey: '',
+      local: true,
       model: 'synthetic',
       baseUrl: 'https://invalid.example',
     },
@@ -564,6 +565,49 @@ describe('committed capture discovery (real files and ownership, model off)', ()
     expect(indexed).toBe(1)
   }, 15000)
 
+  it('remembers an owner release while closing the busy index scan', async () => {
+    await fixture('busy-close', { extract: false, index: true })
+    const held = gate(),
+      release = gate(),
+      closing = gate(),
+      finish = gate()
+    const owner = withWalletWriteLock(wallet, async () => {
+      held.resolve()
+      await release.promise
+    })
+    externalJobs.push(owner)
+    await held.promise
+    const ledger = await vi.importActual<typeof import('../../src/capture/commit.js')>(
+      '../../src/capture/commit.js',
+    )
+    vi.mocked(openCaptureLedgerScan).mockImplementationOnce(async (root) => {
+      const scan = await ledger.openCaptureLedgerScan(root)
+      return {
+        nextPage: (limit) => scan.nextPage(limit),
+        close: async () => {
+          closing.resolve()
+          await finish.promise
+          await scan.close()
+        },
+      }
+    })
+    let indexed = 0
+    const discovery = controller({
+      indexCapture: () =>
+        withWalletWriteLock(wallet, async () => {
+          indexed++
+        }),
+    })
+    discovery.resume()
+    await closing.promise
+    release.resolve()
+    await owner
+    discovery.jobCompleted()
+    finish.resolve()
+    await discovery.settled()
+    expect(indexed).toBe(1)
+  })
+
   it('never runs the model before admission and settles refused admission without a hot retry', async () => {
     await batch(10, 'admission-')
     const entered = gate()
@@ -635,6 +679,20 @@ describe('committed capture discovery (real files and ownership, model off)', ()
     expect(extractionToken).toBeTruthy()
     expect(extractionToken).not.toBe(captureToken)
   }, 20000)
+
+  it('does not rescan an idle wallet when the dashboard observes it', async () => {
+    const discovery = controller({ pageSize: 2 })
+    discovery.resume()
+    await discovery.settled()
+    const scans = vi.mocked(openCaptureLedgerScan).mock.calls.length
+    expect(scans).toBeGreaterThan(0)
+    discovery.jobCompleted('observation')
+    await discovery.settled()
+    expect(openCaptureLedgerScan).toHaveBeenCalledTimes(scans)
+    discovery.jobCompleted()
+    await discovery.settled()
+    expect(openCaptureLedgerScan).toHaveBeenCalledTimes(scans + 1)
+  })
 
   it('discovers commit-before-notify interruptions after an unrelated owner completes, even without an earlier busy attempt', async () => {
     const discovery = controller({ pageSize: 3 })
@@ -737,3 +795,16 @@ describe('committed capture discovery (real files and ownership, model off)', ()
     expect(runExtraction).not.toHaveBeenCalled()
   })
 })
+
+it('still indexes ten eligible archives without starting fact extraction when it is off', async () => {
+  config.extraction.local = false
+  const indexCapture = vi.fn(async () => {})
+  const discovery = controller({ indexCapture })
+  const receipts = []
+  for (let i = 0; i < 10; i++) receipts.push(await fixture(`no-model-${i}`, { index: true }))
+  for (const receipt of receipts) discovery.notify(receipt)
+  await discovery.settled()
+  expect(indexCapture).toHaveBeenCalledTimes(10)
+  expect(runExtraction).not.toHaveBeenCalled()
+  expect(extractFacts).not.toHaveBeenCalled()
+}, 20000)

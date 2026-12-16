@@ -62,11 +62,16 @@ import type { WalletConfig } from './config/schema.js'
 import type { NormalizedMessage } from './proxy/types.js'
 import { indexTurnPair } from './retrieval/indexer.js'
 import { getStoreRuntime } from './retrieval/store.js'
+import { reserveIngest } from './store/capture-recall.js'
 import { computeContextFingerprint } from './store/fingerprint.js'
 import { readGitIdentity } from './store/git-identity.js'
 import type { PrivacySnapshot } from './store/owner-privacy-types.js'
 import { canonicalProjectId, resolveProjectId } from './store/project.js'
-import { assertWalletRuntimeActivity, WalletRuntimeError } from './store/wallet-runtime.js'
+import {
+  assertWalletRuntimeActivity,
+  currentWalletRuntime,
+  WalletRuntimeError,
+} from './store/wallet-runtime.js'
 import { createLogger } from './utils/logger.js'
 import { estimateMessagesTokens } from './utils/tokens.js'
 
@@ -331,6 +336,7 @@ export async function ingestTrace(deps: IngestDeps, input: IngestInput): Promise
       reason: invalid,
     }
   }
+  let reservation: ReturnType<typeof reserveIngest>
   try {
     const accepted: IngestInput = {
       tool: input.tool,
@@ -346,6 +352,10 @@ export async function ingestTrace(deps: IngestDeps, input: IngestInput): Promise
     // Freeze identity once, including unkeyed random events, before any reservation.
     const identity = ingestIdentity(accepted)
     const requestDigest = ingestRequestDigest(accepted, identity)
+    const runtime = getStoreRuntime(deps.store)
+    reservation = reserveIngest(runtime ?? currentWalletRuntime())
+    const previous = reservation?.previous
+    let queued: PrivacySnapshot | undefined
     return await withCaptureImportReservation(
       deps.config.walletDir,
       { eventId: identity.eventId, requestDigest },
@@ -354,9 +364,21 @@ export async function ingestTrace(deps: IngestDeps, input: IngestInput): Promise
           const observed = await withCaptureImportRead(() =>
             observeCapturePrivacy(deps.config.walletDir),
           )
+          if (
+            queued &&
+            (queued.revision !== observed.revision || observed.paused || deps.config.incognito)
+          )
+            throw new Error('capture_not_authorized')
           return serializeStableCapture(deps, accepted, observed, identity, requestDigest)
         }),
-      getStoreRuntime(deps.store),
+      runtime,
+      previous
+        ? async () => {
+            queued = await observeCapturePrivacy(deps.config.walletDir)
+            if (queued.paused || deps.config.incognito || !(await previous))
+              throw new Error('capture_not_authorized')
+          }
+        : undefined,
     )
   } catch (error) {
     log.error('Ingest failed', { failureCode: 'CAPTURE_FAILED' })
@@ -375,6 +397,8 @@ export async function ingestTrace(deps: IngestDeps, input: IngestInput): Promise
             ? 'capture_not_admitted'
             : 'ingest_failed',
     }
+  } finally {
+    reservation?.release()
   }
 }
 
