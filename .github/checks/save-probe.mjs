@@ -11,7 +11,7 @@ assert.equal(HOME, join(process.cwd(), 'home'))
 assert.ok(globalThis[Symbol.for('dhakira.test.offline-network-installed')])
 const emit = (event, data = {}) => writeSync(3, `${JSON.stringify({ event, ...data })}\n`)
 
-if (process.argv[2] === 'Stop') {
+if (['Stop', 'UserPromptSubmit'].includes(process.argv[2])) {
   const request = globalThis.fetch
   globalThis.fetch = async (url, options) => {
     const start = performance.now()
@@ -21,7 +21,18 @@ if (process.argv[2] === 'Stop') {
     const parse = response.json.bind(response)
     response.json = async () => {
       const body = await parse()
+      if (process.argv[2] === 'UserPromptSubmit') {
+        const project = JSON.parse(options.body).cwd.split('/').at(-1)
+        emit('recall', {
+          status: response.status,
+          scoped: body.projectId === `git:example.invalid/fixture/${project}`,
+          turns: body.turnCount,
+          empty: body.text === null || body.text === '',
+        })
+        return body
+      }
       emit('receipt', {
+        ok: body.ok === true,
         ms: ms(),
         status: response.status,
         captured: body.captured === true,

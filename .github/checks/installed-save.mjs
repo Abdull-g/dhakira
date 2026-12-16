@@ -310,7 +310,7 @@ for (const mode of ['normal', 'slow', 'drain']) {
       return response.json()
     }
     async function hook(event, fields) {
-      const h = child([entry, event], event === 'Stop')
+      const h = child([entry, event], true)
       h.proc.stdin.end(JSON.stringify({ hook_event_name: event, ...fields }))
       const timer = setTimeout(() => h.proc.kill('SIGKILL'), 7500)
       try {
@@ -324,15 +324,23 @@ for (const mode of ['normal', 'slow', 'drain']) {
     const turns = () => api('/api/turns')
     const complete = (rows) =>
       rows.length === 1 &&
-      rows[0].userContent.includes('Cedar') &&
+      rows[0].userContent === prompt &&
+      rows[0].assistantContent === answer &&
       rows[0].capture?.state === 'verified_complete'
-    const ask = (project) =>
-      hook('UserPromptSubmit', {
+    const ask = async (project) => {
+      const before = logs.length
+      const context = await hook('UserPromptSubmit', {
         session_id: `fresh-${project}`,
         turn_id: 'question',
         cwd: join(cwd, project),
         prompt: 'Cedar',
       })
+      const hasSource = project === 'cedar' && mode !== 'drain'
+      assert.deepEqual(logs.slice(before), [
+        { event: 'recall', status: 200, scoped: true, turns: hasSource ? 1 : 0, empty: !hasSource },
+      ])
+      return context
+    }
     const committed = mode !== 'drain'
     try {
       await start(true)
@@ -356,13 +364,21 @@ for (const mode of ['normal', 'slow', 'drain']) {
         assert.equal(logs.length, 1)
         const [r] = logs
         assert.ok(
-          r.event === 'receipt' && r.status === 200 && r.captured && r.durable && r.committed,
+          r.event === 'receipt' &&
+            r.ok &&
+            r.status === 200 &&
+            r.captured &&
+            r.durable &&
+            r.committed,
         )
       } else {
         assert.deepEqual(
           logs.map((x) => x.event),
           ['archive-linked', 'timeout'],
         )
+        // The hook starts its 1.5s budget before reading the transcript.
+        // Allow a small scheduling margin, not an unbounded client wait.
+        assert.ok(logs[1].ms >= 1200 && logs[1].ms <= 2100)
         assert.equal(first.length, 0)
         if (mode === 'slow') {
           writeFileSync(join(cwd, 'continue-save'), '1', { flag: 'wx' })
